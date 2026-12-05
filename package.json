@@ -1,0 +1,36 @@
+{
+  "name": "before-you-go",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Before You Go — Intelligent calendar prerequisite discovery powered by Gemini and Google Search grounding.",
+  "scripts": {
+    "dev": "node ./node_modules/concurrently/dist/bin/concurrently.js -k -n SERVER,CLIENT -c blue,cyan \"node server/index.js\" \"node ./node_modules/vite/bin/vite.js\"",
+    "server": "node server/index.js",
+    "client": "node ./node_modules/vite/bin/vite.js",
+    "build": "node ./node_modules/typescript/bin/tsc --noEmit && node ./node_modules/vite/bin/vite.js build",
+    "preview": "node ./node_modules/vite/bin/vite.js preview"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "@xyflow/react": "^12.5.0",
+    "cors": "^2.8.5",
+    "dagre": "^0.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "lucide-react": "^0.475.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.9",
+    "@types/dagre": "^0.7.52",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.2",
+    "tailwindcss": "^4.0.9",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.1"
+  }
+}
