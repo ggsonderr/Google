@@ -805,13 +805,13 @@ export function App() {
           onOpenSettings={() => setSettingsOpen(true)}
         />
 
-        {/* Small "Show calendar" button pinned to the right edge when Calendar panel is closed */}
+        {/* Small "Show calendar" button pinned to the bottom-right edge when Calendar panel is closed */}
         {!calendarOpen && (
           <button
             type="button"
             onClick={() => setCalendarOpen(true)}
             aria-label="Show calendar panel"
-            className="animate-toast-in fixed right-4 top-[76px] z-30 inline-flex items-center gap-1.5 rounded-xl border border-[#C2CDC8] bg-white px-3 py-2 text-xs font-bold text-[#14453D] shadow-dossier-hover hover:border-[#14453D] hover:bg-[#E7F1EE] transition-colors cursor-pointer"
+            className="animate-toast-in absolute right-5 bottom-5 z-30 inline-flex items-center gap-1.5 rounded-xl border border-[#C2CDC8] bg-white px-3.5 py-2.5 text-xs font-bold text-[#14453D] shadow-dossier-hover hover:border-[#14453D] hover:bg-[#E7F1EE] transition-colors cursor-pointer"
           >
             <CalendarDays className="h-4 w-4" />
             <span>Show calendar</span>

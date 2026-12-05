@@ -50,6 +50,7 @@ export function TomorrowView({
   onJumpToNightBeforeInterview,
 }: TomorrowViewProps) {
   const [playbackSpeed, setPlaybackSpeed] = useState<PlaybackSpeed>(1.3);
+  const [viewMode, setViewMode] = useState<'full' | 'summary'>('full');
   const [audioStatus, setAudioStatus] = useState<'idle' | 'loading' | 'playing'>('idle');
   const [audioSource, setAudioSource] = useState<'gemini' | 'browser' | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -379,18 +380,57 @@ export function TomorrowView({
               )}
             </div>
 
-            <div className="mt-5 flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#131B1A]">
-                Tomorrow&apos;s Events
-              </h2>
-              <span className="tabular-nums rounded-md border border-[#DCE2DF] bg-[#F6F7F5] px-2.5 py-1 text-xs font-semibold text-[#465451]">
-                {formatShortDate(tomorrowDateIso)}
-              </span>
-            </div>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#131B1A]">
+                    Tomorrow&apos;s Events
+                  </h2>
+                  <span className="tabular-nums rounded-md border border-[#DCE2DF] bg-[#F6F7F5] px-2.5 py-0.5 text-xs font-semibold text-[#465451]">
+                    {formatShortDate(tomorrowDateIso)}
+                  </span>
+                </div>
+                <p className="mt-1.5 text-[15px] leading-relaxed text-[#465451]">
+                  {summaryLine}
+                </p>
+              </div>
 
-            <p className="mt-2 text-[15px] leading-relaxed text-[#465451]">
-              {summaryLine}
-            </p>
+              {/* View mode tabs right below the Listen / speed controls */}
+              {sortedEvents.length > 0 && (
+                <div
+                  role="tablist"
+                  aria-label="Tomorrow view detail level"
+                  className="inline-flex items-center rounded-xl border border-[#DCE2DF] bg-[#F6F7F5] p-1"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={viewMode === 'full'}
+                    onClick={() => setViewMode('full')}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+                      viewMode === 'full'
+                        ? 'bg-white text-[#14453D] shadow-xs'
+                        : 'text-[#667572] hover:text-[#131B1A]'
+                    }`}
+                  >
+                    Full details
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={viewMode === 'summary'}
+                    onClick={() => setViewMode('summary')}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+                      viewMode === 'summary'
+                        ? 'bg-white text-[#14453D] shadow-xs'
+                        : 'text-[#667572] hover:text-[#131B1A]'
+                    }`}
+                  >
+                    Summary (Required only)
+                  </button>
+                </div>
+              )}
+            </div>
           </section>
 
           {/* Empty state when no events tomorrow */}
@@ -541,20 +581,80 @@ export function TomorrowView({
 
                           <div>
                             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                              <h4 className="text-sm font-bold text-[#131B1A]">Bring these</h4>
+                              <h4 className="text-sm font-bold text-[#131B1A]">
+                                {viewMode === 'summary' ? 'Required to bring' : 'Bring these'}
+                              </h4>
                               <span className="tabular-nums text-xs font-semibold text-[#465451]">
-                                {completedCount}/{allItems.length} packed · click any item to check off
+                                {viewMode === 'summary'
+                                  ? `${
+                                      briefing.checklist.required.filter(isItemCompleted).length
+                                    }/${briefing.checklist.required.length} required ready · click to check off`
+                                  : `${completedCount}/${allItems.length} packed · click any item to check off`}
                               </span>
                             </div>
 
-                            <div className="space-y-4">
-                              {renderChecklistGroup('Required', briefing.checklist.required)}
-                              {renderChecklistGroup('Only if...', briefing.checklist.ifApplicable)}
-                              {renderChecklistGroup('Supporting', briefing.checklist.supporting)}
-                            </div>
+                            {viewMode === 'summary' ? (
+                              <div className="space-y-2">
+                                {briefing.checklist.required.map((item) => {
+                                  const done = isItemCompleted(item);
+                                  return (
+                                    <div
+                                      key={item.id}
+                                      role="checkbox"
+                                      aria-checked={done}
+                                      tabIndex={0}
+                                      onClick={() => onToggleItem(item)}
+                                      onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === ' ') {
+                                          e.preventDefault();
+                                          onToggleItem(item);
+                                        }
+                                      }}
+                                      className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 transition-all cursor-pointer ${
+                                        done
+                                          ? 'border-[#BBF7D0] bg-[#F0F9F4] text-[#465451]'
+                                          : 'border-[#FECACA] bg-[#FEF2F2] text-[#991B1B] hover:border-[#FCA5A5]'
+                                      }`}
+                                    >
+                                      <div className="flex items-center gap-2.5 min-w-0">
+                                        {done ? (
+                                          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#15803D]" />
+                                        ) : (
+                                          <AlertCircle className="h-4 w-4 shrink-0 text-[#DC2626]" />
+                                        )}
+                                        <span
+                                          className={`text-xs sm:text-[13px] font-bold truncate ${
+                                            done
+                                              ? 'text-[#465451] line-through decoration-[#15803D]/50'
+                                              : 'text-[#7F1D1D]'
+                                          }`}
+                                        >
+                                          {item.title}
+                                        </span>
+                                      </div>
+                                      <span
+                                        className={`shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold ${
+                                          done
+                                            ? 'bg-[#DCFCE7] text-[#166534]'
+                                            : 'bg-[#FEE2E2] text-[#991B1B]'
+                                        }`}
+                                      >
+                                        {done ? 'Done' : 'Not done yet'}
+                                      </span>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            ) : (
+                              <div className="space-y-4">
+                                {renderChecklistGroup('Required', briefing.checklist.required)}
+                                {renderChecklistGroup('Only if...', briefing.checklist.ifApplicable)}
+                                {renderChecklistGroup('Supporting', briefing.checklist.supporting)}
+                              </div>
+                            )}
                           </div>
 
-                          {briefing.arrivalAndSecurity.length > 0 && (
+                          {viewMode === 'full' && briefing.arrivalAndSecurity.length > 0 && (
                             <div className="rounded-xl border border-[#DCE2DF] bg-[#F6F7F5] p-4">
                               <div className="flex items-center gap-2 text-xs font-bold text-[#131B1A]">
                                 <ShieldAlert className="h-4 w-4 text-[#14453D]" />
@@ -577,18 +677,20 @@ export function TomorrowView({
                             </div>
                           )}
 
-                          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EEF1EE] pt-3">
-                            <a
-                              href={briefing.officialSourceUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#14453D] hover:underline"
-                            >
-                              <ShieldCheck className="h-4 w-4 text-[#14453D]" />
-                              {briefing.officialSourceTitle}
-                              <ExternalLink className="h-3 w-3" />
-                            </a>
-                          </div>
+                          {viewMode === 'full' && (
+                            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EEF1EE] pt-3">
+                              <a
+                                href={briefing.officialSourceUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#14453D] hover:underline"
+                              >
+                                <ShieldCheck className="h-4 w-4 text-[#14453D]" />
+                                {briefing.officialSourceTitle}
+                                <ExternalLink className="h-3 w-3" />
+                              </a>
+                            </div>
+                          )}
                         </div>
                       ) : (
                         <p className="text-sm text-[#465451]">Nothing to prepare.</p>
